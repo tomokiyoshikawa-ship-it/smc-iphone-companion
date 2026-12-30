@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SMC Companion</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f30;--line:#26364c;--muted:#9aabc1;--green:#34d399;--red:#fb7185;--blue:#60a5fa;--gold:#fbbf24;--purple:#b49aff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fb;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 12px}h1{font-size:17px;margin:0;letter-spacing:.3px}.pill{font-size:10px;border:1px solid #8a6725;color:var(--gold);border-radius:20px;padding:5px 8px}
+nav,.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}button,select,input{font:inherit;color:#f4f7fb;background:#1c2a3d;border:1px solid var(--line);border-radius:10px;padding:10px}button{white-space:nowrap}.active{border-color:var(--blue);background:#203957}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0}.muted{color:var(--muted);font-size:11px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.signal{font-size:26px;font-weight:800;color:var(--gold);margin:5px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 5px}.field input{width:100%;min-width:0}.levels{height:230px;position:relative;background:linear-gradient(180deg,#101c2b,#0c1624);border-radius:10px;overflow:hidden;margin-top:10px}.levels:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 37px,#29394e 38px),repeating-linear-gradient(90deg,transparent 0 45px,#29394e 46px);opacity:.5}.hline{position:absolute;left:0;right:0;border-top:1px dashed;z-index:2}.hline span{position:absolute;right:5px;top:-14px;font-size:10px;padding:1px 4px;background:#0c1624}.hint{background:#101a29;border-radius:10px;padding:10px;color:var(--muted);font-size:11px;line-height:1.5}.action{width:100%;background:#1c3652;border-color:#31577e;margin-top:10px}.small{font-size:11px;color:var(--muted);line-height:1.5}.good{color:var(--green)}.bad{color:var(--red)}
+</style></head>
+<body>
+<header><h1>SMC TRADING COMPANION</h1><span class="pill">BETA · 手動分析</span></header>
+<div class="small">HFM MT5と併用するiPhone用コンパニオン。MT5アプリ内にインジケーターを追加するものではありません。</div>
+<nav id="symbols"><button class="active" data-sym="EURUSD">EURUSD</button><button data-sym="GBPUSD">GBPUSD</button><button data-sym="XAUUSD">GOLD</button><button data-sym="BTCUSD">BTC</button></nav>
+<div class="tabs" id="tfs"><button data-tf="M1">M1</button><button class="active" data-tf="M5">M5</button><button data-tf="M15">M15</button><button data-tf="H1">H1</button></div>
+<section class="panel"><div class="muted">SIGNAL STATUS</div><div class="signal" id="signal">WAIT</div><div class="small" id="reason">価格データ未入力。MT5のチャートを見ながら価格を入力すると、重要ラインを表示します。</div></section>
+<section class="panel"><b>前日・当日価格を入力</b><div class="small">MT5に表示されている価格を入力してください。銘柄ごとの桁数に合わせて入力できます。</div>
+<div class="grid" style="margin-top:12px">
+<div class="field"><label>前日高値 PDH</label><input id="pdh" inputmode="decimal" placeholder="例 1.08500"></div>
+<div class="field"><label>前日安値 PDL</label><input id="pdl" inputmode="decimal" placeholder="例 1.07800"></div>
+<div class="field"><label>前日始値 PDO</label><input id="pdo" inputmode="decimal" placeholder="例 1.08100"></div>
+<div class="field"><label>前日終値 PDC</label><input id="pdc" inputmode="decimal" placeholder="例 1.08300"></div>
+<div class="field"><label>当日始値 DO</label><input id="do" inputmode="decimal" placeholder="例 1.08350"></div>
+<div class="field"><label>現在価格（任意）</label><input id="price" inputmode="decimal" placeholder="現在価格"></div>
+</div><button class="action" id="draw">重要ラインを表示</button></section>
+<section class="panel"><div class="row"><b>PRICE LEVEL MAP</b><span class="muted" id="symbolLabel">EURUSD · M5</span></div><div class="levels" id="chart"></div>
+<div id="legend"></div></section>
+<section class="panel"><b>SMCチェックリスト</b>
+<div class="row"><span>Liquidity Sweep</span><select id="sweep"><option value="unknown">未確認</option><option value="yes">確認</option><option value="no">なし</option></select></div>
+<div class="row"><span>CHoCH / BOS</span><select id="structure"><option value="unknown">未確認</option><option value="bull">上方向</option><option value="bear">下方向</option></select></div>
+<div class="row"><span>FVG / Order Blockへの戻り</span><select id="retest"><option value="unknown">未確認</option><option value="yes">確認</option><option value="no">なし</option></select></div>
+<button class="action" id="judge">チェック結果を判定</button><p class="small" id="judgement">現時点ではシグナルを出していません。条件確認は手動です。</p></section>
+<section class="panel"><b>TRADE PLAN（候補入力）</b><div class="grid" style="margin-top:10px"><div class="field"><label>Entry</label><input id="entry" inputmode="decimal" placeholder="Entry"></div><div class="field"><label>Stop Loss</label><input id="sl" inputmode="decimal" placeholder="SL"></div><div class="field"><label>Take Profit</label><input id="tp" inputmode="decimal" placeholder="TP"></div><div class="field"><label>Risk / Reward</label><input id="rr" readonly placeholder="自動計算"></div></div><button class="action" id="calc">RRを計算</button><div class="small" id="risknote">これは計算補助です。売買推奨ではありません。</div></section>
+<div class="hint">開発状況：これはiPhoneで動く初期コンパニオン試作です。ライブ価格接続、MT5同期、SMC自動検出、プッシュ通知はまだ未実装です。手入力した価格とチェック項目だけで実売買しないでください。必ずMT5側の価格・日足区切りと照合してください。</div>
+<script>
+const $=id=>document.getElementById(id);let sym='EURUSD',tf='M5';
+document.querySelectorAll('#symbols button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#symbols button').forEach(x=>x.classList.remove('active'));b.classList.add('active');sym=b.dataset.sym;$('symbolLabel').textContent=sym+' · '+tf});
+document.querySelectorAll('#tfs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tfs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');tf=b.dataset.tf;$('symbolLabel').textContent=sym+' · '+tf});
+function num(id){let v=parseFloat($(id).value.replace(/,/g,''));return Number.isFinite(v)?v:null}
+const defs=[['pdh','PDH','#34d399'],['pdl','PDL','#fb7185'],['pdo','PDO','#fbbf24'],['pdc','PDC','#60a5fa'],['do','DO','#b49aff']];
+$('draw').onclick=()=>{let vals=defs.map(x=>({id:x[0],name:x[1],color:x[2],v:num(x[0])})).filter(x=>x.v!==null);let c=$('chart');c.innerHTML='';$('legend').innerHTML='';if(!vals.length){$('reason').textContent='価格を1つ以上入力してください。';return}let lo=Math.min(...vals.map(x=>x.v)),hi=Math.max(...vals.map(x=>x.v));if(lo===hi){lo-=1;hi+=1}vals.forEach(x=>{let y=8+(hi-x.v)/(hi-lo)*82;let line=document.createElement('div');line.className='hline';line.style.top=y+'%';line.style.borderColor=x.color;line.innerHTML='<span style="color:'+x.color+'">'+x.name+' '+x.v+'</span>';c.appendChild(line);let r=document.createElement('div');r.className='row';r.innerHTML='<span style="color:'+x.color+'">'+x.name+'</span><b>'+x.v+'</b>'; $('legend').appendChild(r)});$('reason').textContent='入力した価格レベルを表示しました。MT5の価格と照合してください。'};
+$('judge').onclick=()=>{let s=$('sweep').value,st=$('structure').value,r=$('retest').value;let sig='WAIT',msg='条件が不足しています。見送ってください。';if(s==='yes'&&st==='bull'&&r==='yes'){sig='BUY WATCH';msg='上方向の構造・流動性・戻り条件が選択されています。確定足と上位足を再確認してください。'}else if(s==='yes'&&st==='bear'&&r==='yes'){sig='SELL WATCH';msg='下方向の構造・流動性・戻り条件が選択されています。確定足と上位足を再確認してください.'}$('signal').textContent=sig;$('signal').style.color=sig==='WAIT'?'#fbbf24':'#34d399';$('judgement').textContent=msg};
+$('calc').onclick=()=>{let e=num('entry'),s=num('sl'),t=num('tp');if(e===null||s===null||t===null){$('risknote').textContent='Entry・SL・TPをすべて入力してください。';return}let risk=Math.abs(e-s),reward=Math.abs(t-e);$('rr').value=risk>0?'1 : '+(reward/risk).toFixed(2):'計算不可';$('risknote').textContent='価格差ベースのRRです。スプレッド・手数料・約定滑りは含みません。'};
+</script></body></html>
